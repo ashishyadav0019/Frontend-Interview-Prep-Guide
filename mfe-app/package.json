@@ -1,0 +1,16 @@
+{
+  "name": "ecommerce-mfe",
+  "private": true,
+  "scripts": {
+    "install:all": "npm i --prefix apps/shell && npm i --prefix apps/product && npm i --prefix apps/cart",
+    "build:remotes": "npm run build --prefix apps/product && npm run build --prefix apps/cart",
+    "start:product": "npm run preview --prefix apps/product",
+    "start:cart": "npm run preview --prefix apps/cart",
+    "start:shell": "npm run dev --prefix apps/shell",
+    "start": "npm run build:remotes && concurrently \"npm run start:product\" \"npm run start:cart\" \"npm run start:shell\"",
+    "dev": "concurrently \"npm run start:product\" \"npm run start:cart\" \"npm run start:shell\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

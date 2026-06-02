@@ -392,3 +392,86 @@
 - Distributed tracing: OpenTelemetry for frontend-to-backend correlation
 - Synthetic monitoring: Playwright checks running in production
 - Staff: own the dashboard, own the SLOs, connect metric regressions to deploys automatically
+
+---
+
+## CSS
+
+### Box Model
+
+- `content-box`: width = content only. Padding + border added on top.
+- `border-box`: width includes padding + border. Predictable layout math.
+- Set globally via `*, *::before, *::after` reset — not opt-in per component.
+
+### BFC & Display
+
+- BFC: independent layout region. Contains floats, prevents margin collapse crossing.
+- Created by: `display: flow-root` (preferred), `overflow != visible`, flex/grid containers.
+- `display: flow-root` is the clean modern way — no side effects.
+
+### Flexbox vs Grid
+
+- Flexbox: one axis. Content-driven sizing. Nav, toolbars, card internals.
+- Grid: two axes. Layout-driven placement. Page structure, card grids.
+- `repeat(auto-fill, minmax(200px, 1fr))` — responsive grid without media queries.
+- Compose: Grid for layout, Flexbox for components inside it.
+
+### Positioning & Stacking Context
+
+- `z-index` only works within the same stacking context.
+- Stacking context created by: positioned element with z-index, opacity < 1, transform, filter, `isolation: isolate`.
+- Modal portals escape stacking context — that is the architectural reason for portals.
+- `isolation: isolate` is the explicit, clean way to create a stacking context.
+
+### Specificity & Cascade
+
+- Specificity: ID > class/attr/pseudo-class > element. Inline style beats all.
+- Cascade order: `!important` > inline > ID > class > element.
+- `@layer` defines explicit cascade order between style groups — eliminates specificity wars.
+- Never use `!important` except in utility classes or to override third-party styles.
+
+### Custom Properties
+
+- CSS custom properties: `--name: value` defined, `var(--name)` consumed.
+- Live at runtime — JS can update them, no rebuild required.
+- Scope follows the cascade — override at any level.
+- Design tokens should ALL be CSS variables. Hardcoded values are a design system smell.
+- Dark mode = `[data-theme="dark"]` override of token values. No JS for styling.
+
+### Animations & Performance
+
+- Compositor-safe: `transform`, `opacity`. Animate only these for 60fps.
+- `width/height/margin` → layout. `background-color` → paint. Both are expensive.
+- FLIP: animate position using `transform` not `top/left`.
+- `will-change`: use sparingly, promotes layer to GPU. Memory cost is real.
+
+### CSS Architecture
+
+- BEM: naming convention, no tooling, global scope. Works everywhere.
+- CSS Modules: build-time scoping, regular CSS, no runtime cost.
+- CSS-in-JS: dynamic styling, runtime cost, SSR complexity.
+- Tailwind: utility-first, no CSS growth at scale, verbose markup.
+- Staff decision: SSR requirements + team size + design system maturity drive the choice.
+
+### Responsive Design
+
+- Media queries: respond to viewport. Good for page-level breakpoints.
+- Container queries: respond to parent container. Good for reusable components.
+- `container-type: inline-size` registers the containment context.
+- `clamp(min, fluid, max)` for fluid typography without breakpoints.
+- Use `prefers-reduced-motion`, `prefers-color-scheme` in media queries for accessibility.
+
+### Font Loading
+
+- `font-display: swap` → shows fallback immediately, risk of CLS on swap.
+- `font-display: optional` → no layout shift, best for performance. Use for body text.
+- Size-adjusted fallback (`ascent-override`, `size-adjust`) — matches fallback metrics to web font.
+- `<link rel="preload">` for critical fonts — reduces FOIT.
+
+### contain & content-visibility
+
+- `contain: layout paint` — changes inside don't trigger layout recalc outside.
+- `content-visibility: auto` — browser skips rendering off-screen elements entirely.
+- `contain-intrinsic-size` — reserve space to prevent CLS when content appears.
+- Free perf for long-page layouts — ship it in the design system by default.
+- For 10k+ items: combine with React windowing.
